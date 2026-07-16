@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="format-detection" content="telephone=no" />
+
+  <title>About — {{NAME}}</title>
+  <meta name="description" content="About {{NAME}}: who we are, what we do, and why it matters." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family={{FONT_HEADING_ENCODED}}:wght@600;700&family={{FONT_BODY}}:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml" />
+</head>
+<body data-hours='{{HOURS_JSON}}'>
+  <nav class="nav">
+    <div class="nav__inner">
+      <a href="index.html" class="nav__brand">{{NAME}}</a>
+      <ul class="nav__links">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="about.html">About</a></li>
+        <li><a href="services.html">Services</a></li>
+        <li><a href="reviews.html">Reviews</a></li>
+        <li><a href="contact.html">Contact</a></li>
+      </ul>
+      <a class="btn btn--whatsapp nav__cta"
+         href="{{WHATSAPP_URL}}"
+         target="_blank" rel="noopener">{{CTA_PRIMARY}}</a>
+      <button class="nav__hamburger" aria-label="Open menu">☰</button>
+    </div>
+    <div class="nav__menu" id="navMenu">
+      <ul>
+        <li><a href="index.html">Home</a></li>
+        <li><a href="about.html">About</a></li>
+        <li><a href="services.html">Services</a></li>
+        <li><a href="reviews.html">Reviews</a></li>
+        <li><a href="contact.html">Contact</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <section class="section">
+    <div class="container">
+      <div class="section__head">
+        <h1>About {{NAME}}</h1>
+        <p>{{TAGLINE}}</p>
+      </div>
+      <div class="story-grid">
+        <div>
+          {{PHOTO_2}}
+        </div>
+        <div>
+          <h2>Who we are</h2>
+          <p style="color: var(--muted); font-size: 1.05rem;">{{DESCRIPTION}}</p>
+          <p style="margin-top: 18px; color: var(--muted);">We're based in {{CITY}} and serve the surrounding area. Our doors are open most days of the week, and we're happy to take questions over WhatsApp any time during business hours.</p>
+          <div style="margin-top: 28px;">
+            <span class="open-status" data-open-pill>● Open Now</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--alt">
+    <div class="container">
+      <div class="section__head">
+        <h2>Our hours</h2>
+        <p>If you're planning a visit, here's when to find us. Open status shown live on every page.</p>
+      </div>
+      <table class="hours-table">
+        <tbody>
+{{HOURS_ROWS}}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="cta-strip">
+    <div class="container">
+      <h2>Come visit — or just message us</h2>
+      <p>The fastest way to reach us is WhatsApp. The next fastest is a phone call.</p>
+      <div style="display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;">
+        <a class="btn btn--secondary" href="{{WHATSAPP_URL}}" target="_blank" rel="noopener">💬 {{CTA_PRIMARY}}</a>
+        <a class="btn btn--secondary" href="tel:{{PHONE_RAW}}">📞 {{CTA_SECONDARY}}</a>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer__grid">
+        <div>
+          <div class="footer__brand">{{NAME}}</div>
+          <p>{{ADDRESS}}</p>
+        </div>
+        <div>
+          <h4>Explore</h4>
+          <ul>
+            <li><a href="index.html">Home</a></li>
+            <li><a href="services.html">Services</a></li>
+            <li><a href="reviews.html">Reviews</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Get in touch</h4>
+          <ul>
+            <li><a href="{{WHATSAPP_URL}}" target="_blank" rel="noopener">WhatsApp</a></li>
+            <li><a href="tel:{{PHONE_RAW}}">{{PHONE}}</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer__bottom">
+        <span>© {{YEAR}} {{NAME}}. All rights reserved.</span>
+        <span>Crafted by <a href="https://github.com/Rishiidev/forge-website" rel="noopener">Forge</a></span>
+      </div>
+    </div>
+  </footer>
+  <script src="open-now.js" defer></script>
+  <!-- =================== MOBILE STICKY CTA =================== -->
+  <div class="mobile-cta" role="navigation" aria-label="Quick actions">
+    <div class="mobile-cta__inner">
+      <a class="btn btn--whatsapp" href="{{WHATSAPP_URL}}" target="_blank" rel="noopener">💬 WhatsApp</a>
+      <a class="btn btn--secondary" href="tel:{{PHONE_RAW}}">📞 Call</a>
+    </div>
+  </div>
+</body>
+</html>
