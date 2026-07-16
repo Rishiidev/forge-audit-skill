@@ -1,0 +1,648 @@
+<!--
+Forge Presence Audit — report template v3 (client-facing polish).
+
+New vs v2:
+  - Subject line + headline finding on cover (drives 3-second first impression)
+  - Prepared-for / Prepared-by / Response-time commitment on cover
+  - TL;DR bullets above reality-check prose
+  - Section order: TL;DR → Reality → What's leaking (moved up) → What's working → Plan → CTA
+  - Calibration rewritten as questions-back-to-client
+  - Hard-edged cover headline (factual stats from the audit)
+  - Page numbers in footer ("Page X of Y" via CSS counters)
+  - Forge mark on every page footer + larger on cover
+  - Print-safe Day/Week action plan blocks (color backgrounds survive B&W)
+  - Final CTA block: WhatsApp + Calendly, voice flag picks default
+
+Placeholders (replaced by audit_runner.py):
+  {{TARGET_NAME}}            — brand/business name (from GBP or domain)
+  {{TARGET_URL}}             — primary URL
+  {{TARGET_DOMAIN}}          — bare domain or "Google Business Profile"
+  {{PREPARED_FOR}}           — client's name (from Tally form)
+  {{PREPARED_BY}}            — Rishabh, Forge
+  {{RESPONSE_COMMITMENT}}    — "Reply within 48 hours"
+  {{AUDIT_DATE}}             — YYYY-MM-DD
+  {{DEPTH}}                  — fast | standard | deep
+  {{VOICE}}                  — direct | friendly
+  {{COVER_HEADLINE}}         — factual stats line ("4.6★ · 187 reviews · 40% owner response")
+  {{TLDR_BULLETS}}           — <li>...</li> bullets, top 3-5 findings
+  {{REALITY_PARA}}           — short prose (2-3 sentences)
+  {{LEAKING_ROWS}}           — moved up: leaks first
+  {{LEAKING_INTRO}}          — short framing line
+  {{WORKING_ROWS}}           — strengths, second
+  {{WORKING_INTRO}}          — short framing line
+  {{SYNTHESIS}}              — co-founder synthesis (HTML)
+  {{ACTION_PLAN}}            — Day/Week blocks
+  {{ACTION_PLAN_HEADING}}    — depth-aware heading
+  {{QUESTIONS_BACK}}         — questions to client (formerly "calibration")
+  {{CTA}}                    — WhatsApp + Calendly block
+  {{WHATSAPP_NUMBER}}        — for CTA block
+  {{CALENDLY_URL}}           — for CTA block
+-->
+
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Online Presence Audit — {{TARGET_NAME}}</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* ---------- Forge palette ---------- */
+  :root {
+    --ink: #0f0f10;
+    --paper: #fbfaf7;
+    --paper-2: #f5f1e8;
+    --rule: #d8d3c7;
+    --rule-soft: #ece7d9;
+    --muted: #6b6557;
+    --accent: #6f4a1f;
+    --olive: #3a3a25;
+    --mark: #f4d35e;
+    --good: #1f6b3d;
+    --good-bg: #e7f3ec;
+    --warn: #8a3a1f;
+    --warn-bg: #f7e9e3;
+    --caution: #7a5a14;
+    --caution-bg: #fff3d6;
+    --alert: #8a2f4a;
+    --alert-bg: #f7e1e7;
+    --info: #4a3a8a;
+    --info-bg: #ece9f7;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont,
+                 "Segoe UI", "Inter", "Helvetica Neue", Arial, sans-serif;
+    color: var(--ink);
+    background: var(--paper);
+    font-size: 15px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .page {
+    max-width: 820px;
+    margin: 0 auto;
+    padding: 56px 64px 96px;
+  }
+
+  /* ---------- Cover ---------- */
+  .cover {
+    border-bottom: 1px solid var(--rule);
+    padding-bottom: 36px;
+    margin-bottom: 32px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 36px;
+  }
+  .brand-mark {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    background: var(--olive);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    overflow: hidden;
+  }
+  .brand-mark img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .cover-subject {
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+  .cover h1 {
+    font-size: 38px;
+    line-height: 1.1;
+    margin: 0 0 12px;
+    letter-spacing: -0.02em;
+    font-weight: 700;
+  }
+  .cover-headline {
+    font-size: 18px;
+    line-height: 1.35;
+    margin: 0 0 14px;
+    color: var(--accent);
+    font-weight: 500;
+    letter-spacing: -0.005em;
+  }
+  .cover .target-url {
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    font-size: 13px;
+    color: var(--muted);
+    word-break: break-all;
+  }
+  .cover-meta {
+    margin-top: 28px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px 24px;
+    padding: 18px 22px;
+    background: var(--paper-2);
+    border-radius: 6px;
+    font-size: 13px;
+  }
+  .cover-meta-label {
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  .cover-meta-value {
+    color: var(--ink);
+    font-weight: 500;
+  }
+  .badges {
+    margin-top: 18px;
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border: 1px solid var(--rule);
+    border-radius: 999px;
+    font-size: 11px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--muted);
+    background: #fff;
+  }
+  .badge-dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--accent);
+  }
+
+  /* ---------- Sections ---------- */
+  section { margin-bottom: 44px; }
+  h2 {
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin: 0 0 14px;
+    font-weight: 600;
+  }
+  h3 {
+    font-size: 17px;
+    margin: 24px 0 10px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  /* ---------- TL;DR ---------- */
+  .tldr {
+    background: var(--paper-2);
+    border-left: 3px solid var(--accent);
+    padding: 20px 24px;
+    border-radius: 0 6px 6px 0;
+    margin-bottom: 32px;
+  }
+  .tldr-label {
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 10px;
+    font-weight: 600;
+  }
+  .tldr ul {
+    margin: 0;
+    padding-left: 18px;
+  }
+  .tldr li {
+    margin-bottom: 8px;
+    font-size: 15px;
+    line-height: 1.5;
+  }
+  .tldr li:last-child { margin-bottom: 0; }
+
+  /* ---------- Reality check ---------- */
+  .reality {
+    background: #fff;
+    border-left: 3px solid var(--rule);
+    padding: 16px 22px;
+    border-radius: 0 6px 6px 0;
+    margin-bottom: 28px;
+  }
+  .reality p { margin: 0; font-size: 15px; line-height: 1.6; color: var(--ink); }
+  .reality p + p { margin-top: 10px; }
+
+  /* ---------- Section intro lines ---------- */
+  .section-intro {
+    font-size: 14px;
+    color: var(--muted);
+    margin: -4px 0 14px;
+    line-height: 1.5;
+  }
+
+  /* ---------- Tables ---------- */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 8px 0 8px;
+    font-size: 14px;
+  }
+  thead th {
+    text-align: left;
+    font-weight: 600;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--rule);
+  }
+  tbody td {
+    padding: 16px 12px;
+    border-bottom: 1px solid var(--rule-soft);
+    vertical-align: top;
+  }
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr:first-child td { padding-top: 8px; }
+
+  /* verdict chips — bigger and bolder for client scanning */
+  .v {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 4px;
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    font-weight: 700;
+    white-space: nowrap;
+    line-height: 1.4;
+  }
+  .v-real        { background: var(--good-bg);    color: var(--good); }
+  .v-theatre     { background: var(--warn-bg);    color: var(--warn); }
+  .v-under       { background: var(--caution-bg); color: var(--caution); }
+  .v-over        { background: var(--alert-bg);   color: var(--alert); }
+  .v-wrong       { background: var(--info-bg);    color: var(--info); }
+  .v-unverified  { background: #ececec;           color: #555; }
+
+  /* ---------- Action plan blocks ---------- */
+  .plan-block {
+    border-left: 3px solid var(--accent);
+    background: var(--paper-2);
+    padding: 14px 20px;
+    margin: 14px 0;
+    border-radius: 0 6px 6px 0;
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+  .plan-block-label {
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+  .plan-block h3 {
+    margin: 0 0 8px;
+    font-size: 16px;
+    font-weight: 600;
+  }
+  .plan-block ul { margin: 6px 0 0; padding-left: 20px; }
+  .plan-block li { margin-bottom: 4px; font-size: 14px; }
+  .plan-block li:last-child { margin-bottom: 0; }
+
+  /* ---------- Website bundle box (under fixes table) ---------- */
+  .website-bundle {
+    margin-top: 16px;
+    padding: 14px 20px;
+    background: var(--olive);
+    color: #f4d35e;
+    border-radius: 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .website-bundle-label {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+  }
+  .website-bundle-includes {
+    font-size: 11px;
+    color: rgba(244, 211, 94, 0.8);
+    letter-spacing: 0.02em;
+  }
+
+  /* ---------- CTA block ---------- */
+  .cta {
+    margin-top: 56px;
+    padding: 28px 32px;
+    background: var(--olive);
+    color: #f4d35e;
+    border-radius: 8px;
+    text-align: center;
+  }
+  .cta-label {
+    font-size: 10px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: rgba(244, 211, 94, 0.65);
+    margin-bottom: 8px;
+    font-weight: 600;
+  }
+  .cta h3 {
+    color: #fbfaf7;
+    margin: 0 0 8px;
+    font-size: 22px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+  .cta-sub {
+    color: rgba(251, 250, 247, 0.75);
+    font-size: 14px;
+    margin: 0 0 22px;
+    line-height: 1.5;
+  }
+  .cta-buttons {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .cta-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 22px;
+    border-radius: 999px;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    letter-spacing: 0.01em;
+  }
+  .cta-btn-wa {
+    background: #25d366;
+    color: #fff;
+  }
+  .cta-btn-cal {
+    background: transparent;
+    color: #f4d35e;
+    border: 1px solid rgba(244, 211, 94, 0.5);
+  }
+  .cta-btn:hover { opacity: 0.9; }
+
+  /* ---------- Questions-back ---------- */
+  .questions-back {
+    background: #fff;
+    border: 1px solid var(--rule);
+    border-radius: 6px;
+    padding: 20px 24px;
+  }
+  .questions-back ol { margin: 0; padding-left: 22px; }
+  .questions-back li { margin-bottom: 10px; font-size: 14.5px; line-height: 1.5; }
+  .questions-back li:last-child { margin-bottom: 0; }
+
+  /* ---------- Lists ---------- */
+  ul, ol { padding-left: 22px; margin: 0 0 14px; }
+  li { margin-bottom: 6px; }
+  p { margin: 0 0 14px; }
+
+  /* ---------- Page footer (printed) ---------- */
+  .doc-footer {
+    margin-top: 56px;
+    padding-top: 18px;
+    border-top: 1px solid var(--rule);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.04em;
+  }
+  .doc-footer .brand-mark {
+    width: 24px;
+    height: 24px;
+    flex-shrink: 0;
+  }
+  .doc-footer .footer-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  /* ---------- Print ---------- */
+  @page {
+    margin: 18mm 16mm 22mm 16mm;
+    @bottom-center {
+      content: counter(page) " of " counter(pages);
+      font-family: ui-sans-serif, sans-serif;
+      font-size: 10px;
+      color: #6b6557;
+    }
+  }
+  @media print {
+    body { font-size: 11pt; }
+    .page { padding: 0; max-width: none; }
+    section { break-inside: avoid; page-break-inside: avoid; }
+    table { break-inside: avoid; page-break-inside: avoid; }
+    h2, h3 { break-after: avoid; page-break-after: avoid; }
+    .cover { break-after: avoid; page-break-after: avoid; }
+    .tldr { break-inside: avoid; page-break-inside: avoid; }
+    .cta { break-inside: avoid; page-break-inside: avoid; }
+    a { text-decoration: none; color: inherit; }
+    .cta-btn { border: 1px solid currentColor; }
+  }
+
+  /* ---------- Mobile ---------- */
+  @media (max-width: 720px) {
+    .page { padding: 32px 20px 60px; }
+    .cover h1 { font-size: 30px; }
+    .cover-headline { font-size: 16px; }
+    .cover-meta { grid-template-columns: 1fr; gap: 12px; }
+    table { font-size: 13px; }
+    thead th, tbody td { padding: 10px 8px; }
+    .brand-mark { width: 48px; height: 48px; }
+    .cta { padding: 22px 18px; }
+    .cta-btn { padding: 10px 16px; font-size: 13px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="page">
+
+  <!-- ===== Cover ===== -->
+  <header class="cover">
+    <div class="brand">
+      <img class="brand-mark" src="../assets/forge-logo.png" alt="Forge" />
+    </div>
+
+    <div class="cover-subject">Audit prepared for</div>
+    <h1>{{TARGET_NAME}}</h1>
+    <p class="cover-headline">{{COVER_HEADLINE}}</p>
+    <div class="target-url"><a href="{{TARGET_URL}}">{{TARGET_URL}}</a></div>
+
+    <div class="cover-meta">
+      <div>
+        <div class="cover-meta-label">Prepared for</div>
+        <div class="cover-meta-value">{{PREPARED_FOR}}</div>
+      </div>
+      <div>
+        <div class="cover-meta-label">Prepared by</div>
+        <div class="cover-meta-value">{{PREPARED_BY}}</div>
+      </div>
+      <div>
+        <div class="cover-meta-label">Audit date</div>
+        <div class="cover-meta-value">{{AUDIT_DATE}}</div>
+      </div>
+      <div>
+        <div class="cover-meta-label">Response commitment</div>
+        <div class="cover-meta-value">{{RESPONSE_COMMITMENT}}</div>
+      </div>
+    </div>
+
+    <div class="badges">
+      <span class="badge"><span class="badge-dot"></span>{{DEPTH}} audit</span>
+    </div>
+  </header>
+
+  <!-- ===== TL;DR ===== -->
+  <section>
+    <div class="tldr">
+      <div class="tldr-label">The short version — 30-second read</div>
+      <ul>
+        {{TLDR_BULLETS}}
+      </ul>
+    </div>
+  </section>
+
+  <!-- ===== Reality check ===== -->
+  <section>
+    <h2>Reality check</h2>
+    <div class="reality">
+      {{REALITY_PARA}}
+    </div>
+  </section>
+
+  <!-- ===== Leaking first (moved up) ===== -->
+  <section>
+    <h2>What's leaking</h2>
+    <p class="section-intro">{{LEAKING_INTRO}}</p>
+    <table>
+      <thead>
+        <tr>
+          <th style="width: 32%;">Signal</th>
+          <th>Evidence</th>
+        </tr>
+      </thead>
+      <tbody>
+        {{LEAKING_ROWS}}
+      </tbody>
+    </table>
+  </section>
+
+  <!-- ===== Working ===== -->
+  <section>
+    <h2>What's working</h2>
+    <p class="section-intro">{{WORKING_INTRO}}</p>
+    <table>
+      <thead>
+        <tr>
+          <th style="width: 32%;">Signal</th>
+          <th>Evidence</th>
+        </tr>
+      </thead>
+      <tbody>
+        {{WORKING_ROWS}}
+      </tbody>
+    </table>
+  </section>
+
+  <!-- ===== Synthesis ===== -->
+  <section>
+    <h2>What this means</h2>
+    {{SYNTHESIS}}
+  </section>
+
+  <!-- ===== Action plan ===== -->
+  <section>
+    <h2>{{ACTION_PLAN_HEADING}}</h2>
+    {{ACTION_PLAN}}
+  </section>
+
+  <!-- ===== How the website closes your gaps ===== -->
+  <section>
+    <h2>How the ₹9,999 website closes your gaps</h2>
+    <p class="section-intro">Each leak in this audit maps to a page on the site. One build, all gaps closed.</p>
+    <table>
+      <thead>
+        <tr>
+          <th style="width: 32%;">Audit leak</th>
+          <th style="width: 28%;">Website fix</th>
+          <th>Page</th>
+        </tr>
+      </thead>
+      <tbody>
+        {{WEBSITE_FIXES_ROWS}}
+      </tbody>
+    </table>
+    <div class="website-bundle">
+      <div class="website-bundle-label">Forge Website · ₹9,999 · 5 pages · 7-day delivery</div>
+      <div class="website-bundle-includes">
+        Hero · About · Services + Pricing · Gallery · Reviews · Contact · Floating WhatsApp chip · Domain + 1 year hosting
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Questions back to client ===== -->
+  <section>
+    <h2>Quick questions to sharpen this</h2>
+    <div class="questions-back">
+      {{QUESTIONS_BACK}}
+    </div>
+  </section>
+
+  <!-- ===== CTA ===== -->
+  <aside class="cta">
+    <div class="cta-label">Next step</div>
+    <h3>Want a sharper 30-day follow-up?</h3>
+    <p class="cta-sub">Reply to this number or book a 20-min call. Either works.</p>
+    <div class="cta-buttons">
+      <a class="cta-btn cta-btn-wa" href="https://wa.me/{{WHATSAPP_NUMBER}}">WhatsApp reply</a>
+      <a class="cta-btn cta-btn-cal" href="{{CALENDLY_URL}}">Book a 20-min call</a>
+    </div>
+  </aside>
+
+  <!-- ===== Footer ===== -->
+  <footer class="doc-footer">
+    <div>Online Presence Audit · {{TARGET_NAME}} · {{AUDIT_DATE}}</div>
+    <div class="footer-right">
+      <img class="brand-mark" src="../assets/forge-logo.png" alt="Forge" />
+    </div>
+  </footer>
+
+  <!-- page numbers rendered via CSS @page counter -->
+  <style>
+    @media print {
+      @page { @bottom-center { content: counter(page) " of " counter(pages); } }
+    }
+  </style>
+
+</div>
+
+</body>
+</html>

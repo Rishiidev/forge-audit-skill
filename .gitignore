@@ -1,0 +1,39 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg-info/
+.eggs/
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Test artifacts
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Local working files
+*.local
+*.bak
+*~
+
+# Secrets (if any user adds API keys later)
+.env
+.env.local
+*.pem
+*.key
+
+# Temp / output (the audit_runner writes to ~/Documents/forge/audits, not here)
+/tmp/
+*.log
