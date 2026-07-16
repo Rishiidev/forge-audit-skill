@@ -115,3 +115,16 @@ Out of scope (declared in offer): logo redesign, photography, monthly updates, h
 ## License
 
 Private skill for Rishabh Sethiya / Forge. Not for redistribution.
+## Sibling skill: Website builder
+
+The audit **promises** the ₹9,999 website. The sibling skill **[`forge-website`](https://github.com/Rishiidev/forge-website)** **ships** it.
+
+The `.client.json` emitted here carries a `delivery_command` at `messages.T+7d_website_offer.offer.delivery_command` — paste-and-run when the prospect says yes:
+
+```bash
+python3 ~/.hermes/skills/forge/website/scripts/build.py \
+    --from-client ~/Documents/forge/audits/<business>--<date>.client.json \
+    --deploy vercel    # or cloudflare
+```
+
+Outputs the 5-page site at `~/Documents/forge/sites/<slug>/`, deploys it to Vercel/Cloudflare, emits a WhatsApp handoff draft. [Full README](website/README.md).
