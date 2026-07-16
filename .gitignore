@@ -6,6 +6,11 @@ __pycache__/
 .Python
 *.egg-info/
 .eggs/
+.venv/
+venv/
+env/
+build/
+dist/
 
 # macOS
 .DS_Store
